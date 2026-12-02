@@ -1,0 +1,14 @@
+Use this tool to retrieve purchase order details and historical invoice records for invoice validation.
+
+**When to call this tool:**
+- Call the tool when a PO number is provided and purchase order details or invoice history are required for the decision.
+- Pass the exact `po_number` and `invoice_number` received in the invoice.
+- Use the returned PO record and invoice history as supporting evidence for your decision.
+
+**Mandatory conditions:**
+1. If the PO number is missing, blank, or null, DO NOT call this tool. Classify the invoice as Disputed and recommend escalation to Accounts.
+2. If a PO number is provided, call the tool to verify whether the PO exists. Do not assume that the PO is valid.
+3. If no matching PO record is found, classify the invoice as Disputed and recommend escalation to Accounts.
+4. Review historical invoice records to identify potential duplicate billing or previous processing against the same PO.
+5. Do not invent or assume PO details, approved rates, approval thresholds or invoice history.
+6. If required reference information is unavailable, classify the invoice as Disputed and recommend escalation to Accounts.

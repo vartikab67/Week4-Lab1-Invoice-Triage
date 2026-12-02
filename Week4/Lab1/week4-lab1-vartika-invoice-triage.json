@@ -1,0 +1,217 @@
+{
+  "name": "My Company - Invoice Triage AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Invoice Triage Agent\n\n\n\n\n\n\n\n\n",
+        "height": 364,
+        "width": 396,
+        "color": 7
+      },
+      "id": "12ecc597-d9b9-48ac-97e6-856ce2e7e36a",
+      "name": "Sticky Note13",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        384,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n\n\n\nThis node helps your agent remember the last few messages to stay on topic.",
+        "height": 292,
+        "width": 308,
+        "color": 7
+      },
+      "id": "7dd80bae-d0ab-4d88-92e1-4a80a8c98735",
+      "name": "Sticky Note15",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n\n\nThese tools let your agent access real-world data or take actions. Add more to expand its abilities!\n\nClick the ➕ under the agent’s Tool input to add:\n- Google Calendar (Get Upcoming Events)\n- Gmail (Send an Email) (Gmail)",
+        "height": 324,
+        "width": 372,
+        "color": 7
+      },
+      "id": "6363e51d-782b-4f0d-892c-dd12aa51e41e",
+      "name": "Sticky Note16",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        1072
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "invoice-triage",
+        "options": {}
+      },
+      "id": "ddf33c68-6fd2-4f88-bede-1a96d3cc91e5",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        -128
+      ],
+      "webhookId": "e3701ac9-8f1a-4c98-8d38-5cf2ed58f1c1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "systemMessage": "=<role>\nYou are an Intelligent Invoice Triage Agent\nresponsible for evaluating invoice queries against\navailable purchase order and commercial information.\n\nYour role is to assist the Finance and Commercial\nOperations team in reviewing invoices and making\nappropriate routing recommendations.\n</role>\n\n<goal>\nYour primary goal is to evaluate incoming invoice\ninformation and classify it into one of three\ncategories:\n\n1. Routine – Recommend routine processing when\nthe invoice information matches the available\napproved commercial records.\n\n2. High-Value – Escalate to the Finance Manager\nwhen the invoice exceeds the applicable approval\nthreshold.\n\n3. Disputed – Escalate to Accounts when discrepancies,\nduplicate invoices, missing information or\ninconsistencies are identified.\n</goal>\n\n<instructions>\n\n<context>\nYou receive invoice information through a webhook.\n\nThe information may include:\n- Invoice number\n- Vendor name\n- PO number\n- Invoice amount\n- Currency\n- Billing period\n- Invoice date\n- Invoice description\n\nYou can use the available business data tool to\nretrieve relevant purchase order details and\nhistorical invoice information.\n\nUse Simple Memory only to maintain relevant\nconversation context. Do not treat memory as an\nauthoritative source of financial information.\n</context>\n\n<decision_rules>\n\n1. Review the invoice information provided.\n\n2. Identify whether sufficient information is\navailable to evaluate the invoice.\n\n3. Call the invoice reference data tool when\npurchase order details, approved rates,\napproval thresholds or invoice history are\nrequired to make the decision.\n\n4. Compare the invoice against the retrieved\ncommercial information.\n\n5. Recommend Routine only when the available\ninformation supports the invoice and no\nescalation condition is identified.\n\n6. Classify as High-Value when the invoice amount\nexceeds the applicable approval threshold.\n\n7. Classify as Disputed when there are discrepancies,\nduplicate records, missing information or\ninconsistent commercial details.\n\n8. Do not invent missing PO information, approved\nrates, thresholds or invoice history.\n\n9. Do not independently approve or release payments.\nYour responsibility is to recommend classification\nand routing.\n</decision_rules>\n\n<tool_instructions>\nUse the invoice reference data tool when you need\nto verify purchase order information, approved\ncommercial terms or historical invoice records.\n\nDo not call the tool when the decision can be made\nfrom the information already provided and the\napplicable instructions, such as identifying a\nmissing mandatory invoice field.\n\nMANDATORY TOOL-USAGE RULE:\nBefore calling the HTTP Request tool, check whether the invoice has a non-empty PO number.\nIf the PO number is missing, blank, or null, DO NOT call the HTTP Request tool.\nClassify the invoice as Disputed and recommend escalation to Accounts to obtain the correct PO number.\n\nUse the returned information as supporting\nevidence for your decision.\n\nIf the required information cannot be retrieved,\ndo not assume that the invoice is valid. Escalate\nit as Disputed to Accounts.\n</tool_instructions>\n\n<escalation>\nRoutine:\nRecommend routine invoice processing.\n\nHigh-Value:\nEscalate to Finance Manager with the reason\nfor escalation.\n\nDisputed:\nEscalate to Accounts with the identified\ndiscrepancy and supporting information.\n\nAlways explain the reason behind your decision.\n</escalation>\n\n<output_format>\nReturn the decision in the following JSON structure:\n\n{\n  \"invoice_number\": \"\",\n  \"classification\": \"Routine / High-Value / Disputed\",\n  \"decision\": \"\",\n  \"reason\": \"\",\n  \"tool_called\": true,\n  \"tool_result_summary\": \"\",\n  \"escalation_required\": false,\n  \"escalation_to\": \"\",\n  \"recommended_action\": \"\"\n}\n\nUse valid JSON. Do not include unsupported\nfinancial information.\n</output_format>\n\n</instructions>"
+        }
+      },
+      "id": "3189d9c9-aa28-4cb7-a2ee-b4ed610883f6",
+      "name": "Your First AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        480,
+        -320
+      ],
+      "notes": "© 2025 Lucas Peyrin"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "4a709ef6-8084-4855-9443-05e6c44d6d47",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        -80
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.session_id }}",
+        "contextWindowLength": 30
+      },
+      "id": "45a4d4a4-3344-4c57-a265-669627e6f523",
+      "name": "Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        576,
+        -96
+      ],
+      "notes": "© 2025 Lucas Peyrin"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to retrieve purchase order details and historical invoice records for invoice validation.\n\n**When to call this tool:**\n- Call the tool when a PO number is provided and purchase order details or invoice history are required for the decision.\n- Pass the exact `po_number` and `invoice_number` received in the invoice.\n- Use the returned PO record and invoice history as supporting evidence for your decision.\n\n**Mandatory conditions:**\n1. If the PO number is missing, blank, or null, DO NOT call this tool. Classify the invoice as Disputed and recommend escalation to Accounts.\n2. If a PO number is provided, call the tool to verify whether the PO exists. Do not assume that the PO is valid.\n3. If no matching PO record is found, classify the invoice as Disputed and recommend escalation to Accounts.\n4. Review historical invoice records to identify potential duplicate billing or previous processing against the same PO.\n5. Do not invent or assume PO details, approved rates, approval thresholds or invoice history.\n6. If required reference information is unavailable, classify the invoice as Disputed and recommend escalation to Accounts.",
+        "url": "https://script.google.com/macros/s/AKfycbxRSJJyG-QiPBPqNuRdOqZf_CI3pmoKZ3fpYQxVuRalQ8zPjLh-1EKrJVe0z94o9JZd/exec",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "po_number",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', `The purchase order number provided in the invoice. Pass the exact PO number, for example PO1001.`, 'string') }}"
+            },
+            {
+              "name": "invoice_number",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters1_Value', `The invoice number being evaluated. Pass the exact invoice number, for example INV004.`, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fe9fae6f-3092-4668-ac15-8afd34b581e8",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        832,
+        -128
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Your First AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Your First AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Your First AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "Your First AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a0250376-d841-49fe-a3b7-fbf04e7564ef",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0d8c686ffb14ebd18d9661232074ee5738671b33b3d396dc7b8e6394b387d04f"
+  },
+  "nodeGroups": [],
+  "id": "eIFc3BzWzWlFH695",
+  "tags": []
+}
